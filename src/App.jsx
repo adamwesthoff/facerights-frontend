@@ -12,6 +12,7 @@ import StateRights from './pages/StateRights'
 import Privacy from './pages/Privacy'
 import Terms from './pages/Terms'
 import MyData from './pages/MyData'
+import VerifyEmail from './pages/VerifyEmail'
 
 function PrivateRoute({ children }) {
   const { user, loading } = useAuth()
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="/" element={<PublicRoute><Landing /></PublicRoute>} />
           <Route path="/onboarding" element={<PublicRoute><Onboarding /></PublicRoute>} />
           <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
+          <Route path="/verify-email" element={<VerifyEmail />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route

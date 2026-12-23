@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { auth as authApi, errorText } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import { SITE } from '../config/site'
+import { LocationBanner } from '../components/VerifyBanners'
 
 function ConfirmButton({ label, confirmLabel, onConfirm, busy }) {
   const [armed, setArmed] = useState(false)
@@ -77,6 +78,10 @@ export default function MyData() {
         </p>
         <ConfirmButton label="Delete my face data" confirmLabel="Yes, delete face data and scan results" onConfirm={deleteFaceData} busy={busy} />
       </div>
+      )}
+
+      {!user.location_required && (
+        <LocationBanner key={user.state} title="Moved? Confirm your new state while you are there." className="card p-5 space-y-3" />
       )}
 
       <div className="card p-5 space-y-3">

@@ -1,5 +1,7 @@
-import { useState } from 'react'
-import { Copy, Mail, Check, Trash2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Copy, Mail, Check } from 'lucide-react'
+import { legal as legalApi, errorText } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import { COMPANIES } from '../data/companies'
 import { CA_ADMT_START, DECISION_TYPES, coloradoLetter, californiaLetter, followUpDates } from '../data/stateRights'
@@ -9,7 +11,7 @@ const TABS = [
   { key: 'california', state: 'CA', title: 'California: why was I rejected?', blurb: 'Ask how an automated tool was used on you, or opt out of it, for jobs, housing, loans, school or healthcare.' },
 ]
 
-const formatDate = (iso) => new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
+const STATE_LABEL = { CA: 'California', CO: 'Colorado' }
 
 function loadSaved(key) {
   try {
@@ -34,7 +36,10 @@ export default function StateRights() {
   const [tab, setTab] = useState(user.state === 'CA' ? 'california' : 'colorado')
   const [form, setForm] = useState({ company: '', companyEmail: '', details: '', decisionType: 'employment', decisionDate: '', wantAccess: true, wantOptOut: false })
   const [resident, setResident] = useState(false)
-  const [saved, setSaved] = useState(() => loadSaved(storageKey))
+  const [confirming, setConfirming] = useState(false)
+  const [savedId, setSavedId] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
   const [copied, setCopied] = useState(false)
 
   const active = TABS.find((t) => t.key === tab)
@@ -47,17 +52,41 @@ export default function StateRights() {
   const update = (patch) => {
     setForm((prev) => ({ ...prev, ...patch }))
     setCopied(false)
+    setConfirming(false)
+    setSavedId('')
   }
 
-  const persist = (next) => {
-    setSaved(next)
-    localStorage.setItem(storageKey, JSON.stringify(next))
-  }
+  const blocker = user.state !== active.state
+    ? `These letters are only for ${STATE_LABEL[active.state]} residents, and your account is set to a different state.`
+    : user.location_required ? 'Confirm your location at the top of the page to use these letters.'
+    : user.email_verification_required ? 'Confirm your email to use these letters.'
+    : !user.terms_current ? 'Accept the terms at the top of the page to use these letters.'
+    : ''
+
+  // Letters tracked in this browser by the earlier version move to My Requests once.
+  useEffect(() => {
+    const move = async () => {
+      let left = loadSaved(storageKey)
+      for (const item of [...left]) {
+        await legalApi.track({
+          kind: item.type, company_name: item.company, subject: item.letter.subject, body: item.letter.body,
+          follow_ups: item.dates, sent_at: item.sentAt,
+        })
+        left = left.filter((other) => other.id !== item.id)
+        localStorage.setItem(storageKey, JSON.stringify(left))
+      }
+      localStorage.removeItem(storageKey)
+    }
+    if (localStorage.getItem(storageKey)) move().catch(() => {})
+  }, [storageKey])
 
   const switchTab = (key) => {
     setTab(key)
     setResident(false)
     setCopied(false)
+    setConfirming(false)
+    setSavedId('')
+    setError('')
   }
 
   const pickCompany = (name) => {
@@ -78,12 +107,22 @@ export default function StateRights() {
     window.location.href = `mailto:${encodeURIComponent(form.companyEmail)}?subject=${encodeURIComponent(letter.subject)}&body=${encodeURIComponent(letter.body)}`
   }
 
-  const markSent = () => {
-    const sentAt = new Date()
-    persist([
-      { id: `${sentAt.getTime()}`, type: tab, company: form.company.trim(), sentAt: sentAt.toISOString(), dates: followUpDates(tab, form, sentAt), letter },
-      ...saved,
-    ])
+  const markSent = async () => {
+    setBusy(true)
+    setError('')
+    try {
+      const sentAt = new Date()
+      const res = await legalApi.track({
+        kind: tab, company_name: form.company.trim(), company_email: emailOk ? form.companyEmail : '',
+        subject: letter.subject, body: letter.body, follow_ups: followUpDates(tab, form, sentAt),
+      })
+      setSavedId(res.data.id)
+      setConfirming(false)
+    } catch (err) {
+      setError(errorText(err, 'That did not save. Please try again.'))
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
@@ -119,6 +158,7 @@ export default function StateRights() {
         )}
       </div>
 
+      {blocker ? <p className="card p-4 text-sm text-amber-300">{blocker}</p> : (
       <div className="grid lg:grid-cols-2 gap-6">
         <div className="card p-5 space-y-4">
           <div>
@@ -176,36 +216,30 @@ export default function StateRights() {
             <button onClick={openEmail} disabled={!complete || !emailOk || notStarted} className="btn-cyan text-sm px-4 py-2 disabled:opacity-40">
               <Mail className="w-4 h-4" /> Open in email
             </button>
-            <button onClick={markSent} disabled={!complete || notStarted} className="border border-navy-500 text-gray-300 text-sm px-4 py-2 rounded hover:border-gray-500 disabled:opacity-40">
-              I sent it, track it
-            </button>
+            {!confirming && !savedId && (
+              <button onClick={() => setConfirming(true)} disabled={!complete || notStarted} className="border border-navy-500 text-gray-300 text-sm px-4 py-2 rounded hover:border-gray-500 disabled:opacity-40">
+                I sent it, track it
+              </button>
+            )}
           </div>
+          {confirming && (
+            <div className="border border-amber-500/40 rounded p-3 space-y-2">
+              <p className="text-sm text-amber-200">Did you send this from your own email? This only records it. FaceRights sends nothing.</p>
+              <div className="flex gap-2">
+                <button onClick={markSent} disabled={busy || !complete} className="btn-cyan text-sm px-3 py-2 whitespace-nowrap disabled:opacity-40">Yes, I sent it</button>
+                <button onClick={() => setConfirming(false)} disabled={busy} className="border border-navy-500 text-gray-300 text-sm px-3 py-2 rounded">Cancel</button>
+              </div>
+            </div>
+          )}
+          {savedId && <p className="text-sm text-cyan-400">Saved. <Link to={`/requests/${savedId}`} className="underline">View it or remove it</Link>.</p>}
+          {error && <p className="text-red-400 text-sm">{error}</p>}
         </div>
       </div>
+      )}
 
-      <div className="space-y-3">
-        <h2 className="text-sm font-mono font-bold tracking-widest text-gray-300 uppercase">Tracked requests</h2>
-        {saved.length === 0 ? (
-          <p className="text-gray-500 text-sm">Nothing tracked yet. Requests you mark as sent appear here, saved on this device only.</p>
-        ) : (
-          saved.map((item) => (
-            <div key={item.id} className="card p-4 flex items-start gap-4">
-              <div className="flex-1 min-w-0">
-                <p className="text-white font-semibold">{item.company}</p>
-                <p className="text-gray-500 text-xs font-mono">{item.letter.subject} · sent {formatDate(item.sentAt)}</p>
-                {item.dates.map((d) => (
-                  <p key={d.label} className={`text-xs font-mono mt-1 ${new Date(d.date) < new Date() ? 'text-red-400' : 'text-gray-400'}`}>
-                    {d.label}: {formatDate(d.date)}
-                  </p>
-                ))}
-              </div>
-              <button aria-label={`Remove request to ${item.company}`} onClick={() => persist(saved.filter((s) => s.id !== item.id))} className="text-gray-500 hover:text-red-400">
-                <Trash2 className="w-4 h-4" />
-              </button>
-            </div>
-          ))
-        )}
-      </div>
+      <p className="text-gray-500 text-sm">
+        Letters you mark as sent are saved in <Link to="/requests" className="text-cyan-400 underline">My Requests</Link> with your other requests.
+      </p>
     </div>
   )
 }

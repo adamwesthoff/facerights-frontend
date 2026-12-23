@@ -112,7 +112,7 @@ export default function Dashboard() {
         <StatCard
           icon={CheckCircle}
           value={successReqs}
-          label="Confirmed Responses"
+          label="Replies Logged"
           color="bg-green-500/10 text-green-400"
         />
       </div>

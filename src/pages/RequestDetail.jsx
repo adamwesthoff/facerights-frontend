@@ -12,6 +12,8 @@ export default function RequestDetail() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [copied, setCopied] = useState(false)
+  const [confirming, setConfirming] = useState('')
+  const [reply, setReply] = useState(null)
 
   useEffect(() => {
     legalApi.getRequest(id).then((res) => setReq(res.data)).catch(() => setError('Request not found.'))
@@ -34,6 +36,10 @@ export default function RequestDetail() {
 
   const company = COMPANIES.find((c) => c.name === req.company_name)
   const isDraft = req.status === 'draft'
+  const isPrivacy = req.kind !== 'colorado' && req.kind !== 'california'
+  const awaiting = req.status === 'sent' || req.status === 'overdue'
+  const followUps = req.follow_ups ? JSON.parse(req.follow_ups) : []
+  const today = new Date().toLocaleDateString('en-CA')
   const asksDeletion = req.email_body.includes('delete my')
   const subject = `Privacy request (${req.reference_number})`
 
@@ -43,11 +49,21 @@ export default function RequestDetail() {
     try {
       setReq((await action()).data)
       setCopied(false)
+      setConfirming('')
+      setReply(null)
     } catch (err) {
-      const detail = errorText(err, 'That did not save. Please try again.')
-      setError(detail === 'terms_required' ? 'Please accept the terms at the top of the page first.' : detail)
+      setError(errorText(err, 'That did not save. Please try again.'))
     } finally {
       setBusy(false)
+    }
+  }
+
+  const removeTracked = async () => {
+    try {
+      await legalApi.remove(req.id)
+      navigate('/requests')
+    } catch (err) {
+      setError(errorText(err, 'That was not removed. Please try again.'))
     }
   }
 
@@ -77,6 +93,7 @@ export default function RequestDetail() {
             {isDraft ? 'This has not been sent. Read it, make sure it is true, and send it from your own email. ' : ''}
             This is not legal advice. The law mentioned may not cover this company, and laws change.
           </p>
+          {req.subject && <p className="text-sm text-white font-semibold">{req.subject}</p>}
           <pre className="text-xs font-mono text-gray-300 leading-relaxed whitespace-pre-wrap break-words">{req.email_body}</pre>
         </div>
 
@@ -84,7 +101,7 @@ export default function RequestDetail() {
           {isDraft && (
             <div className="card p-5 space-y-3">
               <label className="flex items-start gap-3 text-sm text-gray-300 cursor-pointer">
-                <input type="checkbox" className="mt-1 accent-cyan-400" checked={asksDeletion} disabled={busy} onChange={(e) => run(() => legalApi.prepare(req.company_name, e.target.checked))} />
+                <input type="checkbox" className="mt-1 accent-cyan-400" checked={asksDeletion} disabled={busy} onChange={(e) => run(() => legalApi.prepare(req.company_name, e.target.checked, req.id))} />
                 <span>Also ask them to delete my data</span>
               </label>
               <button onClick={copy} className="btn-cyan w-full justify-center text-sm">
@@ -95,9 +112,56 @@ export default function RequestDetail() {
                   <Mail className="w-4 h-4" /> Open in email
                 </a>
               )}
-              <button onClick={() => run(() => legalApi.markSent(req.id))} disabled={busy} className="w-full border border-navy-500 text-gray-300 text-sm px-4 py-2 rounded hover:border-gray-500 disabled:opacity-40">
-                I sent it
-              </button>
+              {confirming === 'sent' ? (
+                <div className="border border-amber-500/40 rounded p-3 space-y-2">
+                  <p className="text-sm text-amber-200">Did you send this from your own email? This only records it. FaceRights sends nothing.</p>
+                  <div className="flex gap-2">
+                    <button onClick={() => run(() => legalApi.markSent(req.id))} disabled={busy} className="btn-cyan text-sm px-3 py-2 whitespace-nowrap disabled:opacity-40">Yes, I sent it</button>
+                    <button onClick={() => setConfirming('')} disabled={busy} className="border border-navy-500 text-gray-300 text-sm px-3 py-2 rounded">Cancel</button>
+                  </div>
+                </div>
+              ) : (
+                <button onClick={() => setConfirming('sent')} disabled={busy} className="w-full border border-navy-500 text-gray-300 text-sm px-4 py-2 rounded hover:border-gray-500 disabled:opacity-40">
+                  I sent it
+                </button>
+              )}
+            </div>
+          )}
+
+          {!isDraft && (
+            <div className="card p-5 space-y-3 text-sm">
+              {req.status === 'completed' ? (
+                <>
+                  <p className="text-white font-semibold">Their reply</p>
+                  <p className="text-gray-300">Received {formatDate(req.responded_at)}</p>
+                  {req.response_notes && <p className="text-gray-400 whitespace-pre-wrap break-words">{req.response_notes}</p>}
+                  <button onClick={() => run(() => legalApi.removeReply(req.id))} disabled={busy} className="text-gray-400 underline text-xs">Remove this reply</button>
+                </>
+              ) : reply ? (
+                <>
+                  <label className="label-text" htmlFor="reply-date">Date they replied</label>
+                  <input id="reply-date" type="date" max={today} className="input-field py-2" value={reply.date} onChange={(e) => setReply({ ...reply, date: e.target.value })} />
+                  <label className="label-text" htmlFor="reply-notes">What they said (optional)</label>
+                  <textarea id="reply-notes" rows={3} maxLength={2000} className="input-field py-2" value={reply.notes} onChange={(e) => setReply({ ...reply, notes: e.target.value })} />
+                  <div className="flex gap-2">
+                    <button onClick={() => run(() => legalApi.logReply(req.id, { received_on: reply.date || null, notes: reply.notes }))} disabled={busy} className="btn-cyan text-sm px-3 py-2 whitespace-nowrap disabled:opacity-40">Save reply</button>
+                    <button onClick={() => setReply(null)} disabled={busy} className="border border-navy-500 text-gray-300 text-sm px-3 py-2 rounded">Cancel</button>
+                  </div>
+                </>
+              ) : (
+                <button onClick={() => setReply({ date: today, notes: '' })} className="btn-cyan w-full justify-center text-sm">Log their reply</button>
+              )}
+              {isPrivacy && awaiting && (
+                <button onClick={() => run(() => legalApi.undoSent(req.id))} disabled={busy} className="text-gray-400 underline text-xs">I did not send it (undo)</button>
+              )}
+              {!isPrivacy && (confirming === 'remove' ? (
+                <div className="flex gap-2">
+                  <button onClick={removeTracked} className="bg-red-500 text-white text-xs font-bold px-3 py-2 rounded">Yes, remove it</button>
+                  <button onClick={() => setConfirming('')} className="border border-navy-500 text-gray-300 text-xs px-3 py-2 rounded">Cancel</button>
+                </div>
+              ) : (
+                <button onClick={() => setConfirming('remove')} className="text-gray-400 underline text-xs">Remove from my list</button>
+              ))}
             </div>
           )}
 
@@ -110,10 +174,10 @@ export default function RequestDetail() {
             )}
             <p className="text-gray-500">Check the address there before sending.</p>
             {req.sent_at && <p className="text-gray-300">Sent: {formatDate(req.sent_at)}</p>}
-            {req.sent_at && req.deadline_at && (
+            {followUps.map((f) => <p key={f.label} className="text-gray-300">{f.label}: {formatDate(f.date)}</p>)}
+            {isPrivacy && req.sent_at && req.deadline_at && (
               <p className="text-gray-300">Usual 45-day reply period ends: {formatDate(req.deadline_at)}. It can be extended, and the law may not apply.</p>
             )}
-            {req.responded_at && <p className="text-gray-300">Responded: {formatDate(req.responded_at)}</p>}
           </div>
           {error && <p className="text-red-400 text-sm">{error}</p>}
         </div>

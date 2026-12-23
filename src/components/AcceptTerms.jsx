@@ -25,7 +25,7 @@ export default function AcceptTerms() {
 
   return (
     <div className="max-w-3xl mx-auto mb-6 card p-4 border border-amber-500/40 space-y-3">
-      <p className="text-sm text-amber-300">Please accept the terms before preparing a request.</p>
+      <p className="text-sm text-amber-300">Please accept the current terms and privacy policy before preparing a request.</p>
       <TermsCheckbox checked={agreed} onChange={setAgreed} />
       <button type="button" className="btn-cyan text-sm px-4 py-2 disabled:opacity-40" disabled={!agreed || busy} onClick={accept}>
         {busy ? 'Saving...' : 'Agree and continue'}

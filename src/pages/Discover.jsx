@@ -16,8 +16,7 @@ export default function Discover() {
       const res = await legalApi.prepare(name)
       navigate(`/requests/${res.data.id}`)
     } catch (err) {
-      const detail = errorText(err, 'The draft was not created. Please try again.')
-      alert(detail === 'terms_required' ? 'Please accept the terms at the top of the page first.' : detail)
+      alert(errorText(err, 'The draft was not created. Please try again.'))
     } finally {
       setBusy('')
     }

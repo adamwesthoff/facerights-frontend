@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext'
 import { STATE_OPTIONS } from '../data/companies'
 import { SITE } from '../config/site'
 import TermsCheckbox from '../components/TermsCheckbox'
+import { getDeviceLocation, LOCATION_NOTE } from '../lib/location'
 
 export default function Onboarding() {
   const { login } = useAuth()
@@ -21,8 +22,9 @@ export default function Onboarding() {
     setError('')
     setLoading(true)
     try {
+      const location = await getDeviceLocation()
       try {
-        await authApi.signup({ email: form.email, password: form.password, full_name: form.fullName.trim(), state: form.state })
+        await authApi.signup({ email: form.email, password: form.password, full_name: form.fullName.trim(), state: form.state, location })
       } catch (signupErr) {
         // The account may exist from an earlier attempt; try signing in with the same password.
         if (signupErr.response?.data?.detail !== 'Email already registered') throw signupErr
@@ -32,7 +34,7 @@ export default function Onboarding() {
       await authApi.acceptTerms({ version: SITE.termsVersion, agreed: true, adult: true })
       login(token, (await authApi.me()).data)
     } catch (err) {
-      setError(errorText(err, 'Something went wrong. Check your details and try again.'))
+      setError(err.isLocation ? err.message : errorText(err, 'Something went wrong. Check your details and try again.'))
     } finally {
       setLoading(false)
     }
@@ -66,7 +68,7 @@ export default function Onboarding() {
             <option value="">Select your state...</option>
             {STATE_OPTIONS.map((s) => <option key={s.code} value={s.code}>{s.label}</option>)}
           </select>
-          <p className="text-xs text-gray-500 mt-1">Pick where you really live. It decides which law your request mentions.</p>
+          <p className="text-xs text-gray-500 mt-1">Pick where you really live, and sign up while you are there. It decides which law your request mentions. {LOCATION_NOTE}</p>
         </div>
         <TermsCheckbox checked={agreed} onChange={setAgreed} />
         {error && <p className="text-red-400 text-sm font-mono">{error}</p>}

@@ -11,7 +11,7 @@ export default function Terms() {
         <p>We are not a law firm, we do not give legal advice, and using FaceRights does not create a lawyer-client relationship. Privacy laws cover only some companies, have exceptions, and change. Check the law that applies to you, or ask a lawyer.</p>
       </Section>
       <Section title="Who can use it">
-        <p>You must be 18 or older and live in the United States.</p>
+        <p>You must be 18 or older and live in the United States. When you sign up or change your state, you must be in that state, and we check your device location. Do not fake or disguise your location.</p>
       </Section>
       <Section title="Your responsibilities">
         <ul className="list-disc pl-5 space-y-1">

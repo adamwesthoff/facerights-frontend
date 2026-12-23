@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import Sidebar from './Sidebar'
 import AcceptTerms from './AcceptTerms'
+import VerifyBanners from './VerifyBanners'
 import { useAuth } from '../context/AuthContext'
 
 export default function Layout({ children }) {
@@ -37,6 +38,7 @@ export default function Layout({ children }) {
 
         <main className="flex-1 p-4 md:p-8 overflow-auto">
           {user && !user.terms_current && <AcceptTerms />}
+          {user && <VerifyBanners />}
           {children}
         </main>
       </div>

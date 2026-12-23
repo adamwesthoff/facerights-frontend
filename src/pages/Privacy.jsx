@@ -6,7 +6,8 @@ export default function Privacy() {
       <Section title="What we collect">
         <ul className="list-disc pl-5 space-y-1">
           <li>Account details: your name, email, password (stored only in scrambled form) and state.</li>
-          <li>Your requests: the company, the draft text, and the date you told us you sent it.</li>
+          <li>Your requests: the company, the letter text, the date you told us you sent it, and any reply you log.</li>
+          <li>Your device location, when you sign up or confirm your state. Our server works out which state you are in and discards the coordinates. We keep only the state and the date.</li>
           <li>A record that you accepted the terms and confirmed you are 18 or older.</li>
           <li>Standard server logs kept by our hosting providers, which can include your IP address and browser details.</li>
         </ul>
@@ -16,11 +17,11 @@ export default function Privacy() {
         <p>To run your account, write your drafts, track dates, keep the service secure and meet legal duties. We do not sell your personal information, share it for targeted advertising, or use it to profile you.</p>
       </Section>
       <Section title="Who receives it">
-        <p>Railway hosts our server and database. Netlify hosts our website. A company gets your request only when you send it from your own email. We may also disclose data where the law requires it.</p>
+        <p>Railway hosts our server and database. Netlify hosts our website. SendGrid (Twilio) delivers the email that confirms your address, so it receives your email address. A company gets your request only when you send it from your own email. We may also disclose data where the law requires it.</p>
         <p>An earlier version emailed requests for users through our email provider, Resend.</p>
       </Section>
       <Section title="Saved in your browser">
-        <p>We keep a sign-in token in your browser. Requests you track on the State Rights page are saved only on your device. We use no advertising or analytics cookies and do not track you across other sites, so Do Not Track signals do not change how the site works.</p>
+        <p>We keep a sign-in token in your browser. We use no advertising or analytics cookies and do not track you across other sites, so Do Not Track signals do not change how the site works.</p>
       </Section>
       <Section title="Face data from the earlier scanning feature">
         <p>Face scanning is switched off. In December 2026 we permanently deleted the face templates, face match scores and scan results it had stored in our live database. A record that you gave consent, or that data was deleted, may remain.</p>
