@@ -10,4 +10,6 @@ The React and Vite frontend for FaceRights.
 
 Run `npm run build` to create a production build. Generated files and local environment files are excluded from Git.
 
+Face upload and scanning screens were removed; see git history. The backend keeps them behind FACE_FEATURES_ENABLED (off). Get legal advice before bringing them back.
+
 The organization directory is not evidence that an organization holds a user's data or acted improperly. FaceRights requests are inquiries and do not guarantee removal.

@@ -3,17 +3,14 @@ import { AuthProvider, useAuth } from './context/AuthContext'
 import Layout from './components/Layout'
 import Landing from './pages/Landing'
 import Onboarding from './pages/Onboarding'
-import ScanResults from './pages/ScanResults'
 import Dashboard from './pages/Dashboard'
 import Discover from './pages/Discover'
 import MyRequests from './pages/MyRequests'
 import RequestDetail from './pages/RequestDetail'
-import Pricing from './pages/Pricing'
-import Billing from './pages/Billing'
 import Login from './pages/Login'
-import VerifySelfie from './pages/VerifySelfie'
 import StateRights from './pages/StateRights'
 import Privacy from './pages/Privacy'
+import Terms from './pages/Terms'
 import MyData from './pages/MyData'
 
 function PrivateRoute({ children }) {
@@ -36,11 +33,7 @@ export default function App() {
           <Route path="/" element={<PublicRoute><Landing /></PublicRoute>} />
           <Route path="/onboarding" element={<PublicRoute><Onboarding /></PublicRoute>} />
           <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
-          <Route
-            path="/verify-selfie"
-            element={<PrivateRoute><Layout><VerifySelfie /></Layout></PrivateRoute>}
-          />
-          <Route path="/pricing" element={<Pricing />} />
+          <Route path="/terms" element={<Terms />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route
             path="/my-data"
@@ -50,7 +43,6 @@ export default function App() {
             path="/rights"
             element={<PrivateRoute><Layout><StateRights /></Layout></PrivateRoute>}
           />
-          <Route path="/scan" element={<PrivateRoute><ScanResults /></PrivateRoute>} />
           <Route
             path="/dashboard"
             element={<PrivateRoute><Layout><Dashboard /></Layout></PrivateRoute>}
@@ -66,10 +58,6 @@ export default function App() {
           <Route
             path="/requests/:id"
             element={<PrivateRoute><Layout><RequestDetail /></Layout></PrivateRoute>}
-          />
-          <Route
-            path="/billing"
-            element={<PrivateRoute><Layout><Billing /></Layout></PrivateRoute>}
           />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

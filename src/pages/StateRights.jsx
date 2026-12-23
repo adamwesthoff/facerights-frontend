@@ -62,7 +62,7 @@ export default function StateRights() {
 
   const pickCompany = (name) => {
     const match = COMPANIES.find((c) => c.name === name)
-    update(match ? { company: name, companyEmail: match.dpoEmail } : { company: name })
+    update(match ? { company: name, companyEmail: match.email } : { company: name })
   }
 
   const copyLetter = async () => {

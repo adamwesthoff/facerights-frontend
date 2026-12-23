@@ -1,9 +1,12 @@
 import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import Sidebar from './Sidebar'
+import AcceptTerms from './AcceptTerms'
+import { useAuth } from '../context/AuthContext'
 
 export default function Layout({ children }) {
   const [mobileOpen, setMobileOpen] = useState(false)
+  const { user } = useAuth()
 
   return (
     <div className="flex min-h-screen bg-navy-950">
@@ -33,6 +36,7 @@ export default function Layout({ children }) {
         </div>
 
         <main className="flex-1 p-4 md:p-8 overflow-auto">
+          {user && !user.terms_current && <AcceptTerms />}
           {children}
         </main>
       </div>

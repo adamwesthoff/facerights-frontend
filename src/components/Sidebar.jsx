@@ -1,14 +1,13 @@
-import { NavLink, useNavigate } from 'react-router-dom'
-import { Shield, LayoutDashboard, Search, FileText, LogOut, Lock, CreditCard, Scale, Database } from 'lucide-react'
+import { NavLink, Link, useNavigate } from 'react-router-dom'
+import { Shield, LayoutDashboard, Search, FileText, LogOut, Scale, Database } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
 const NAV = [
   { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { to: '/discover', icon: Search, label: 'Discover' },
+  { to: '/discover', icon: Search, label: 'Companies' },
   { to: '/requests', icon: FileText, label: 'My Requests' },
   { to: '/rights', icon: Scale, label: 'State Rights' },
   { to: '/my-data', icon: Database, label: 'My Data' },
-  { to: '/billing', icon: CreditCard, label: 'Billing' },
 ]
 
 export default function Sidebar() {
@@ -71,9 +70,9 @@ export default function Sidebar() {
           <LogOut className="w-4 h-4 flex-shrink-0" />
           Sign out
         </button>
-        <p className="px-3 text-xs font-mono text-gray-700 flex items-center gap-1.5">
-          <Lock className="w-3 h-3" />
-          SECURE CONNECTION · ENCRYPTED
+        <p className="px-3 text-xs text-gray-500 flex gap-3">
+          <Link to="/terms" className="hover:text-white underline">Terms</Link>
+          <Link to="/privacy" className="hover:text-white underline">Privacy</Link>
         </p>
       </div>
     </aside>

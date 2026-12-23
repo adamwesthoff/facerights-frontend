@@ -2,15 +2,9 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Building2, Send, CheckCircle, ChevronRight, Clock, Info } from 'lucide-react'
 import { legal as legalApi } from '../api/client'
-import { COMPANIES } from '../data/companies'
+import { COMPANIES, CATEGORIES } from '../data/companies'
+import StatusBadge from '../components/StatusBadge'
 import { useAuth } from '../context/AuthContext'
-
-const INDUSTRY_GROUPS = [
-  { label: 'Surveillance Tech', key: 'Surveillance Tech' },
-  { label: 'Data Brokers', key: 'Data Broker' },
-  { label: 'Identity Verif.', key: 'Identity Verification' },
-  { label: 'Media Analytics', key: 'Media Analytics' },
-]
 
 function StatCard({ icon: Icon, value, label, color }) {
   return (
@@ -55,13 +49,10 @@ export default function Dashboard() {
       .finally(() => setLoadingReqs(false))
   }, [])
 
-  const activeReqs = requests.filter((r) => r.status === 'sent' || r.status === 'pending').length
+  const activeReqs = requests.filter((r) => ['sent', 'pending', 'overdue'].includes(r.status)).length
   const successReqs = requests.filter((r) => r.status === 'completed').length
 
-  const industryCounts = INDUSTRY_GROUPS.map(({ label, key }) => ({
-    label,
-    count: COMPANIES.filter((c) => c.category === key).length,
-  }))
+  const industryCounts = CATEGORIES.map((label) => ({ label, count: COMPANIES.filter((c) => c.category === label).length }))
   const maxCount = Math.max(...industryCounts.map((g) => g.count))
 
   const INDUSTRY_COLORS = [
@@ -71,9 +62,7 @@ export default function Dashboard() {
     'bg-teal-500',
   ]
 
-  const recentRequests = [...requests]
-    .sort((a, b) => new Date(b.sent_at) - new Date(a.sent_at))
-    .slice(0, 5)
+  const recentRequests = requests.slice(0, 5)
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
@@ -85,15 +74,15 @@ export default function Dashboard() {
         </p>
         {user?.state && (
           <p className="text-gray-500 text-xs mt-1 font-mono">
-            Selected jurisdiction: {user.state}, USA
+            Your state: {user.state}
           </p>
         )}
       </div>
 
-      {user?.has_face_data && !user?.face_consent_current && (
+      {user?.has_face_data && (
         <div className="card p-4 border border-amber-500/40 text-sm text-amber-300">
-          We need your consent to keep using your face data.{' '}
-          <button onClick={() => navigate('/my-data')} className="underline font-bold">Review it or delete your data</button>
+          Face scanning is off, and we still hold face data from when you used it.{' '}
+          <button onClick={() => navigate('/my-data')} className="underline font-bold">Delete it</button>
         </div>
       )}
 
@@ -166,7 +155,7 @@ export default function Dashboard() {
             <p className="text-gray-600 font-mono text-sm animate-pulse">Loading...</p>
           ) : recentRequests.length === 0 ? (
             <div className="text-center py-6">
-              <p className="text-gray-500 text-sm">No requests sent yet.</p>
+              <p className="text-gray-500 text-sm">No requests yet.</p>
               <button
                 onClick={() => navigate('/discover')}
                 className="mt-3 text-xs font-mono text-cyan-400 hover:text-cyan-300"
@@ -186,7 +175,7 @@ export default function Dashboard() {
                     <p className="text-white text-sm font-medium truncate">{req.company_name}</p>
                     <p className="text-gray-500 text-xs font-mono mt-0.5">
                       <Clock className="w-3 h-3 inline mr-1" />
-                      {new Date(req.sent_at).toLocaleDateString()}
+                      {req.sent_at ? new Date(req.sent_at).toLocaleDateString() : 'Not sent yet'}
                     </p>
                   </div>
                   <StatusBadge status={req.status} />
@@ -222,20 +211,5 @@ export default function Dashboard() {
         </button>
       </div>
     </div>
-  )
-}
-
-function StatusBadge({ status }) {
-  const map = {
-    sent: { label: 'Submitted', cls: 'text-cyan-400 border-cyan-400/40' },
-    pending: { label: 'Pending', cls: 'text-amber-400 border-amber-400/40' },
-    completed: { label: 'Response confirmed', cls: 'text-green-400 border-green-400/40' },
-    overdue: { label: 'Overdue', cls: 'text-red-400 border-red-400/40' },
-  }
-  const s = map[status] || { label: status, cls: 'text-gray-400 border-gray-600' }
-  return (
-    <span className={`text-xs font-mono border px-2 py-0.5 rounded flex-shrink-0 ${s.cls}`}>
-      {s.label}
-    </span>
   )
 }

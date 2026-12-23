@@ -55,7 +55,7 @@ I am a Colorado resident. Under C.R.S. 6-1-1314(5), please tell me, free of char
 
 If you hold no biometric data about me, please say so. If you believe section 6-1-1314(5) does not apply to you, please explain why.
 
-Please respond within 45 days.
+Please respond promptly and within any time limit Colorado law sets.
 ${signOff(form)}`,
   }
 }

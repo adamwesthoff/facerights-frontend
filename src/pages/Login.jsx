@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { Shield } from 'lucide-react'
-import { auth as authApi } from '../api/client'
+import { auth as authApi, errorText } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 
 export default function Login() {
@@ -23,7 +23,7 @@ export default function Login() {
       login(token, meRes.data)
       navigate('/dashboard')
     } catch (err) {
-      setError(err.response?.data?.detail || 'Invalid email or password.')
+      setError(errorText(err, 'Invalid email or password.'))
     } finally {
       setLoading(false)
     }
@@ -39,7 +39,7 @@ export default function Login() {
         </div>
 
         <h1 className="text-2xl font-bold text-white text-center mb-2">Sign in to FaceRights</h1>
-        <p className="text-gray-400 text-sm text-center mb-8">Protect your facial data rights</p>
+        <p className="text-gray-400 text-sm text-center mb-8">Manage your privacy requests</p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>

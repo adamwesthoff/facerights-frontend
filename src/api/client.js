@@ -13,7 +13,8 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401) {
+    // A wrong password also returns 401; leave that for the form to show.
+    if (err.response?.status === 401 && err.config?.url !== '/auth/login') {
       localStorage.removeItem('fr_token')
       window.location.href = '/'
     }
@@ -24,41 +25,24 @@ api.interceptors.response.use(
 export const auth = {
   signup: (data) => api.post('/auth/signup', data),
   login: (data) => api.post('/auth/login', data),
-  uploadPhoto: (file) => {
-    const form = new FormData()
-    form.append('file', file)
-    return api.post('/auth/upload-photo', form)
-  },
-  verifySelfie: (file) => {
-    const form = new FormData()
-    form.append('file', file)
-    return api.post('/auth/verify-selfie', form)
-  },
   me: () => api.get('/auth/me'),
-  consent: (data) => api.post('/auth/consent', data),
+  acceptTerms: (data) => api.post('/auth/accept-terms', data),
   deleteFaceData: () => api.delete('/auth/face-data'),
   deleteAccount: () => api.delete('/auth/account'),
-  detectLocation: () => api.get('/auth/detect-location'),
-}
-
-export const scan = {
-  run: () => api.post('/scan/run'),
-  history: () => api.get('/scan/history'),
 }
 
 export const legal = {
-  companies: () => api.get('/legal/companies'),
-  sendRequest: (companyName) => api.post(`/legal/request/${encodeURIComponent(companyName)}`),
-  sendFollowUp: (companyName) => api.post(`/legal/request/${encodeURIComponent(companyName)}?follow_up=true`),
+  prepare: (companyName, withDeletion = false) =>
+    api.post(`/legal/request/${encodeURIComponent(companyName)}${withDeletion ? '?delete=true' : ''}`),
+  markSent: (id) => api.post(`/legal/requests/${id}/sent`),
   getRequests: () => api.get('/legal/requests'),
   getRequest: (id) => api.get(`/legal/requests/${id}`),
-  audit: () => api.get('/legal/audit'),
 }
 
-export const billing = {
-  status: () => api.get('/billing/status'),
-  createCheckout: () => api.post('/billing/create-checkout'),
-  createPortal: () => api.post('/billing/create-portal'),
+// The server's error text, or the fallback when it is not a plain sentence.
+export const errorText = (err, fallback) => {
+  const detail = err.response?.data?.detail
+  return typeof detail === 'string' ? detail : fallback
 }
 
 export default api
