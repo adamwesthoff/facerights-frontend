@@ -17,7 +17,7 @@ export default function Privacy() {
         <p>To run your account, write your drafts, track dates, keep the service secure and meet legal duties. We do not sell your personal information, share it for targeted advertising, or use it to profile you.</p>
       </Section>
       <Section title="Who receives it">
-        <p>Railway hosts our server and database. Netlify hosts our website. SendGrid (Twilio) delivers the email that confirms your address, so it receives your email address. A company gets your request only when you send it from your own email. We may also disclose data where the law requires it.</p>
+        <p>Railway hosts our server and database. Netlify hosts our website. Resend delivers the email that confirms your address, so it receives your email address. A company gets your request only when you send it from your own email. We may also disclose data where the law requires it.</p>
         <p>An earlier version emailed requests for users through our email provider, Resend.</p>
       </Section>
       <Section title="Saved in your browser">
