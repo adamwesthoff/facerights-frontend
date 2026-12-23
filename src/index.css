@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-navy-900 text-white;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #243044 #0a0f1a;
+  }
+
+  *::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  *::-webkit-scrollbar-track {
+    @apply bg-navy-800;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    @apply bg-navy-400 rounded-full;
+  }
+}
+
+@layer components {
+  .btn-cyan {
+    @apply bg-cyan-400 text-navy-900 font-bold px-6 py-3 rounded flex items-center gap-2 hover:bg-cyan-500 transition-colors;
+  }
+
+  .input-field {
+    @apply w-full bg-navy-700 border border-navy-500 text-white px-4 py-3 rounded focus:outline-none focus:border-cyan-400 transition-colors placeholder-gray-600;
+  }
+
+  .card {
+    @apply bg-navy-700 border border-navy-500 rounded-lg;
+  }
+
+  .label-text {
+    @apply text-xs font-mono tracking-widest text-gray-400 uppercase mb-2 block;
+  }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+@keyframes scan-line {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 1.5s ease-in-out infinite;
+}
