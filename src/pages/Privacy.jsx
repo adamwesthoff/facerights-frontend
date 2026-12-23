@@ -1,5 +1,4 @@
 import LegalPage, { Section, Contact } from '../components/LegalPage'
-import { SITE } from '../config/site'
 
 export default function Privacy() {
   return (
@@ -23,9 +22,9 @@ export default function Privacy() {
       <Section title="Saved in your browser">
         <p>We keep a sign-in token in your browser. Requests you track on the State Rights page are saved only on your device. We use no advertising or analytics cookies and do not track you across other sites, so Do Not Track signals do not change how the site works.</p>
       </Section>
-      <Section title="Face data from the earlier scanning feature: retention schedule">
-        <p>Face scanning is switched off. If you used it, we may still hold an encrypted face template (biometric data), your consent record and your scan results, which can include links to pages and images about other people. We did not keep your raw photo. We do not use any of this now.</p>
-        <p>We permanently delete the face template and scan results when you delete them on the My Data page or ask us to, and no later than {SITE.retentionMonths} months after your last sign-in. We do not sell, lease, trade or profit from face data, and disclose it only where the law requires.</p>
+      <Section title="Face data from the earlier scanning feature">
+        <p>Face scanning is switched off. In December 2026 we permanently deleted the face templates, face match scores and scan results it had stored in our live database. A record that you gave consent, or that data was deleted, may remain.</p>
+        <p>Any copy left in a backup lasts only until the backup expires. We do not use it, and if a backup is restored we delete the face data again. We do not sell, lease, trade or profit from face data.</p>
       </Section>
       <Section title="How long we keep other data">
         <p>Until you delete your account or ask us to delete it, unless the law requires us to keep something longer. Copies in backups or logs can last for a limited time after that.</p>
@@ -34,7 +33,7 @@ export default function Privacy() {
         <p>Wherever you live, you can ask to see, correct or delete your information. Delete your account on the My Data page, or email <Contact />. We may ask you to confirm the request from your account email. We aim to answer within 45 days. If we say no, you can reply to appeal. We will not treat you differently for asking.</p>
       </Section>
       <Section title="Security">
-        <p>We use reasonable measures, including encrypted connections and encrypted face templates. No system is completely secure. If a security incident affects your data, we will notify you as the law requires.</p>
+        <p>We use reasonable measures, including encrypted connections. No system is completely secure. If a security incident affects your data, we will notify you as the law requires.</p>
       </Section>
       <Section title="Children">
         <p>FaceRights is for adults. If you think someone under 18 has an account, tell us and we will delete it.</p>
