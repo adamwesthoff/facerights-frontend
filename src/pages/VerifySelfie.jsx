@@ -2,9 +2,13 @@ import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Camera, X } from 'lucide-react'
 import { auth as authApi } from '../api/client'
+import { useAuth } from '../context/AuthContext'
+import BiometricConsent, { isConsentSigned, rememberConsent } from '../components/BiometricConsent'
 
 export default function VerifySelfie() {
   const navigate = useNavigate()
+  const { user } = useAuth()
+  const [consent, setConsent] = useState({ agreed: false, signature: '' })
   const fileRef = useRef(null)
   const [file, setFile] = useState(null)
   const [preview, setPreview] = useState('')
@@ -23,8 +27,13 @@ export default function VerifySelfie() {
       setError('Please upload a clear, front-facing selfie.')
       return
     }
+    if (!isConsentSigned(consent, user.full_name)) {
+      setError('Please consent to face data collection and sign with your full name.')
+      return
+    }
     setLoading(true)
     setError('')
+    rememberConsent(user.email, consent)
     try {
       const res = await authApi.verifySelfie(file)
       if (!res.data.is_match) {
@@ -77,12 +86,14 @@ export default function VerifySelfie() {
         onChange={handleFile}
       />
 
+      <BiometricConsent consent={consent} onChange={setConsent} fullName={user.full_name} />
+
       {error && <p className="text-red-400 text-sm font-mono">{error}</p>}
 
       <button
         type="button"
         onClick={handleVerify}
-        disabled={!file || loading}
+        disabled={!file || loading || !isConsentSigned(consent, user.full_name)}
         className="btn-cyan w-full justify-center"
       >
         {loading ? 'Verifying...' : 'Verify selfie'}

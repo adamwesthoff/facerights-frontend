@@ -80,6 +80,9 @@ export default function Landing() {
       <p className="pb-8 text-xs font-mono text-gray-700 tracking-wider">
         SECURE CONNECTION · ENCRYPTED SESSION · NO RAW PHOTOS STORED
       </p>
+      <Link to="/privacy" className="pb-8 -mt-4 text-xs text-gray-500 hover:text-white underline">
+        Privacy policy
+      </Link>
     </div>
   )
 }

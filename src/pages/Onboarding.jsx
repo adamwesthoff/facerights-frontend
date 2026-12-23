@@ -4,6 +4,7 @@ import { Camera, X, ArrowRight, CheckSquare, Square, AlertTriangle } from 'lucid
 import { auth as authApi } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import { STATE_OPTIONS, JURISDICTIONS } from '../data/companies'
+import BiometricConsent, { isConsentSigned, rememberConsent } from '../components/BiometricConsent'
 
 export default function Onboarding() {
   const navigate = useNavigate()
@@ -18,6 +19,7 @@ export default function Onboarding() {
   const [selfie, setSelfie] = useState(null)
   const [selfiePreview, setSelfiePreview] = useState(null)
   const [agreed, setAgreed] = useState(false)
+  const [consent, setConsent] = useState({ agreed: false, signature: '' })
   const [residencyCertified, setResidencyCertified] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -86,6 +88,7 @@ export default function Onboarding() {
   const handleSubmit = async () => {
     if (!agreed) { setError('You must authorize FaceRights to proceed.'); return }
     if (!photo) { setError('Please upload a photo.'); return }
+    if (!isConsentSigned(consent, form.fullName)) { setError('Please consent to face data collection and sign with your full name.'); return }
     if (locationMismatch && !residencyCertified) {
       setError('You must certify your state of residence before proceeding.')
       return
@@ -113,6 +116,7 @@ export default function Onboarding() {
       const token = loginRes.data.access_token
       localStorage.setItem('fr_token', token)
 
+      rememberConsent(form.email, consent)
       await authApi.uploadPhoto(photo)
 
       login(token, await authApi.me().then((res) => res.data))
@@ -358,9 +362,7 @@ export default function Onboarding() {
                 I authorize FaceRights to transmit privacy and data-access requests on my behalf. I confirm that the photo is of me and that the jurisdiction I select reflects my current state of residence.
               </p>
             </button>
-            <p className="text-xs text-gray-500">
-              By continuing you agree to our Terms of Service and Privacy Policy. FaceRights does not store your raw photo — only an encrypted biometric embedding is retained.
-            </p>
+            <BiometricConsent consent={consent} onChange={setConsent} fullName={form.fullName} />
 
             {error && <p className="text-red-400 text-sm font-mono">{error}</p>}
 
@@ -375,6 +377,7 @@ export default function Onboarding() {
                 className="flex-1 btn-cyan justify-center"
                 disabled={
                   !form.state || !photo || !agreed || loading ||
+                  !isConsentSigned(consent, form.fullName) ||
                   (locationMismatch && !residencyCertified)
                 }
                 onClick={handleSubmit}

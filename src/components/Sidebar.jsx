@@ -1,11 +1,12 @@
 import { NavLink, useNavigate } from 'react-router-dom'
-import { Shield, LayoutDashboard, Search, FileText, LogOut, Lock, CreditCard } from 'lucide-react'
+import { Shield, LayoutDashboard, Search, FileText, LogOut, Lock, CreditCard, Scale } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
 const NAV = [
   { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { to: '/discover', icon: Search, label: 'Discover' },
   { to: '/requests', icon: FileText, label: 'My Requests' },
+  { to: '/rights', icon: Scale, label: 'State Rights' },
   { to: '/billing', icon: CreditCard, label: 'Billing' },
 ]
 
