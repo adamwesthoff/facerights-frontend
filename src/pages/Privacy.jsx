@@ -29,27 +29,29 @@ export default function Privacy() {
           <p>Your name, email address, password, and the state you select.</p>
           <p>Your IP address, used to estimate your state and warn you if it differs from the one you picked.</p>
           <p>The photo and selfie you upload, and the face template (face geometry) made from them. The face template is biometric data. We keep an encrypted template and do not store your raw photo.</p>
-          <p>Scan results and the privacy requests you send.</p>
+          <p>Scan results, the privacy requests you send, and a record of your consent and signature.</p>
         </Section>
 
         <Section title="Why we use it">
           <p>To run your account, check that the face you upload is yours, look for possible matches on the web, and send the requests you choose.</p>
           <p>We collect face data only after you sign a separate consent.</p>
+          <p>When you scan, we search your name on people-search websites and compare faces in photos found there with your face template. We use the face data from those photos only for that comparison and do not keep it.</p>
         </Section>
 
         <Section title="Face data: retention and destruction schedule">
           <p>We permanently delete your face template at the earliest of these:</p>
           <ul className="list-disc pl-5 space-y-1">
-            <li>when you ask us to delete it or close your account;</li>
+            <li>when you delete it or your account on the My Data page, or ask us to;</li>
             <li>when we no longer need it to verify you or scan for you;</li>
             <li>{PRIVACY.retentionMonths} months after your last sign-in.</li>
           </ul>
-          <p>We review at least once a year whether we still need the face data we hold. Deletion covers our systems and we instruct our service providers to delete their copies. A valid warrant or subpoena can require us to keep data longer.</p>
+          <p>We review at least once a year whether we still need the face data we hold. Deleting your face data also deletes your scan results. A valid warrant or subpoena can require us to keep data longer.</p>
         </Section>
 
         <Section title="Sharing">
           <p>We do not sell, lease, trade or otherwise profit from face data.</p>
           <p>Service providers that receive photos or face data: {PRIVACY.processors.length ? PRIVACY.processors.join(', ') : MISSING}.</p>
+          <p>Other services receive limited data that is not face data: our email provider (Resend) delivers the requests you send, including your name, email and state; an IP lookup service (ipapi.co) receives your IP address; people-search websites receive your name when you scan; and our website is hosted by Netlify.</p>
           <p>When you send a privacy request, the organization you pick receives the details in that request. We may disclose data where the law requires it.</p>
         </Section>
 
@@ -62,7 +64,7 @@ export default function Privacy() {
         </Section>
 
         <Section title="Your choices">
-          <p>You can decline the face data consent, or withdraw it and ask for deletion at any time. To access or delete your data, contact: <span className="text-cyan-400">{contact}</span></p>
+          <p>You can decline the face data consent, or withdraw it and ask for deletion at any time. Delete your data on the My Data page. To access it or ask a question, contact: <span className="text-cyan-400">{contact}</span></p>
         </Section>
       </article>
     </div>

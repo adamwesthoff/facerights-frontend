@@ -3,11 +3,15 @@ import { useNavigate } from 'react-router-dom'
 import { Camera, X } from 'lucide-react'
 import { auth as authApi } from '../api/client'
 import { useAuth } from '../context/AuthContext'
-import BiometricConsent, { isConsentSigned, rememberConsent } from '../components/BiometricConsent'
+import BiometricConsent, { isConsentSigned } from '../components/BiometricConsent'
+import { PRIVACY } from '../config/privacy'
 
 export default function VerifySelfie() {
   const navigate = useNavigate()
-  const { user } = useAuth()
+  const { user, setUser } = useAuth()
+  const [reference, setReference] = useState(null)
+  // True after face data was deleted, or if the first upload never finished.
+  const needsReference = user.has_face_data === false
   const [consent, setConsent] = useState({ agreed: false, signature: '' })
   const fileRef = useRef(null)
   const [file, setFile] = useState(null)
@@ -31,15 +35,21 @@ export default function VerifySelfie() {
       setError('Please consent to face data collection and sign with your full name.')
       return
     }
+    if (needsReference && !reference) {
+      setError('Please choose a reference photo of yourself.')
+      return
+    }
     setLoading(true)
     setError('')
-    rememberConsent(user.email, consent)
     try {
+      await authApi.consent({ version: PRIVACY.version, signature: consent.signature, agreed: consent.agreed })
+      if (needsReference) await authApi.uploadPhoto(reference)
       const res = await authApi.verifySelfie(file)
       if (!res.data.is_match) {
         setError('The selfie did not match the reference photo. Please try again.')
         return
       }
+      setUser((await authApi.me()).data)
       navigate('/discover')
     } catch (err) {
       setError(err.response?.data?.detail || 'Live selfie verification failed.')
@@ -54,6 +64,13 @@ export default function VerifySelfie() {
       <p className="text-sm text-gray-400">
         Upload a current, clear, front-facing selfie. It must match the reference photo stored for your account.
       </p>
+
+      {needsReference && (
+        <div>
+          <label className="label-text" htmlFor="reference-photo">Reference photo</label>
+          <input id="reference-photo" type="file" accept="image/jpeg,image/png" className="text-sm text-gray-400" onChange={(e) => setReference(e.target.files[0] || null)} />
+        </div>
+      )}
 
       {!preview ? (
         <button

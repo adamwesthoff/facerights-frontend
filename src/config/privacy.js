@@ -5,8 +5,8 @@ export const PRIVACY = {
   // Where people send deletion requests and questions.
   contactEmail: 'adamwesthoff1@gmail.com',
   // Companies that receive photos or face data (hosting, face matching, etc.).
-  processors: [],
-  // Face data is deleted this many months after the last sign-in. The backend must enforce it.
+  processors: ['Railway (hosts our server, where face matching runs)'],
+  // Face data is deleted this many months after the last sign-in. Enforced by the backend (RETENTION_MONTHS in app/core/face_data.py).
   retentionMonths: 12,
 }
 

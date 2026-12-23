@@ -22,6 +22,10 @@ export default function ScanResults() {
     scanApi.run()
       .then((res) => setScanResults(res.data.results || []))
       .catch((err) => {
+        if (err.response?.data?.detail === 'face_consent_required') {
+          navigate('/verify-selfie')
+          return
+        }
         setScanError(err.response?.data?.detail || 'The scan could not be completed.')
         setScanResults([])
       })

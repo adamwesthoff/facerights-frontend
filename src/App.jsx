@@ -14,6 +14,7 @@ import Login from './pages/Login'
 import VerifySelfie from './pages/VerifySelfie'
 import StateRights from './pages/StateRights'
 import Privacy from './pages/Privacy'
+import MyData from './pages/MyData'
 
 function PrivateRoute({ children }) {
   const { user, loading } = useAuth()
@@ -41,6 +42,10 @@ export default function App() {
           />
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/privacy" element={<Privacy />} />
+          <Route
+            path="/my-data"
+            element={<PrivateRoute><Layout><MyData /></Layout></PrivateRoute>}
+          />
           <Route
             path="/rights"
             element={<PrivateRoute><Layout><StateRights /></Layout></PrivateRoute>}

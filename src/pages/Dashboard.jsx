@@ -90,6 +90,13 @@ export default function Dashboard() {
         )}
       </div>
 
+      {user?.has_face_data && !user?.face_consent_current && (
+        <div className="card p-4 border border-amber-500/40 text-sm text-amber-300">
+          We need your consent to keep using your face data.{' '}
+          <button onClick={() => navigate('/my-data')} className="underline font-bold">Review it or delete your data</button>
+        </div>
+      )}
+
       <div className="card p-4 flex items-start gap-3 border border-cyan-400/20">
         <Info className="w-5 h-5 text-cyan-400 flex-shrink-0 mt-0.5" />
         <p className="text-gray-300 text-sm leading-relaxed">

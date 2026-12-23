@@ -35,6 +35,9 @@ export const auth = {
     return api.post('/auth/verify-selfie', form)
   },
   me: () => api.get('/auth/me'),
+  consent: (data) => api.post('/auth/consent', data),
+  deleteFaceData: () => api.delete('/auth/face-data'),
+  deleteAccount: () => api.delete('/auth/account'),
   detectLocation: () => api.get('/auth/detect-location'),
 }
 

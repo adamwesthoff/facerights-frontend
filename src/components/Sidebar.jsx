@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom'
-import { Shield, LayoutDashboard, Search, FileText, LogOut, Lock, CreditCard, Scale } from 'lucide-react'
+import { Shield, LayoutDashboard, Search, FileText, LogOut, Lock, CreditCard, Scale, Database } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
 const NAV = [
@@ -7,6 +7,7 @@ const NAV = [
   { to: '/discover', icon: Search, label: 'Discover' },
   { to: '/requests', icon: FileText, label: 'My Requests' },
   { to: '/rights', icon: Scale, label: 'State Rights' },
+  { to: '/my-data', icon: Database, label: 'My Data' },
   { to: '/billing', icon: CreditCard, label: 'Billing' },
 ]
 

@@ -7,14 +7,6 @@ export function isConsentSigned(consent, fullName) {
   return consent.agreed && normalize(consent.signature) !== '' && normalize(consent.signature) === normalize(fullName)
 }
 
-// Keeps a copy on this device only. A server-side record is still needed as proof of consent.
-export function rememberConsent(email, consent) {
-  localStorage.setItem(
-    `fr_consent_${email}`,
-    JSON.stringify({ version: PRIVACY.version, signature: consent.signature.trim(), signedAt: new Date().toISOString() })
-  )
-}
-
 export default function BiometricConsent({ consent, onChange, fullName }) {
   const mismatch = consent.signature && normalize(consent.signature) !== normalize(fullName)
 
@@ -24,7 +16,7 @@ export default function BiometricConsent({ consent, onChange, fullName }) {
       <ul className="text-xs text-gray-300 leading-relaxed list-disc pl-4 space-y-1">
         <li><span className="text-white font-semibold">What we collect:</span> a face template (face geometry) made from your photo and selfie. This is biometric data.</li>
         <li><span className="text-white font-semibold">Why:</span> to check that the face is yours and to look for possible matches on the web.</li>
-        <li><span className="text-white font-semibold">How long:</span> until you ask us to delete it, or {PRIVACY.retentionMonths} months after your last sign-in, whichever comes first.</li>
+        <li><span className="text-white font-semibold">How long:</span> until you delete it on the My Data page or ask us to, or {PRIVACY.retentionMonths} months after your last sign-in, whichever comes first.</li>
         <li><span className="text-white font-semibold">Sharing:</span> we do not sell it. It goes only to the service providers listed in our privacy policy, or where the law requires.</li>
         <li>You can say no. Without this consent we cannot scan for your face.</li>
       </ul>

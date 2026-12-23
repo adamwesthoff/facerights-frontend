@@ -4,7 +4,8 @@ import { Camera, X, ArrowRight, CheckSquare, Square, AlertTriangle } from 'lucid
 import { auth as authApi } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import { STATE_OPTIONS, JURISDICTIONS } from '../data/companies'
-import BiometricConsent, { isConsentSigned, rememberConsent } from '../components/BiometricConsent'
+import { PRIVACY } from '../config/privacy'
+import BiometricConsent, { isConsentSigned } from '../components/BiometricConsent'
 
 export default function Onboarding() {
   const navigate = useNavigate()
@@ -116,7 +117,7 @@ export default function Onboarding() {
       const token = loginRes.data.access_token
       localStorage.setItem('fr_token', token)
 
-      rememberConsent(form.email, consent)
+      await authApi.consent({ version: PRIVACY.version, signature: consent.signature, agreed: consent.agreed })
       await authApi.uploadPhoto(photo)
 
       login(token, await authApi.me().then((res) => res.data))
