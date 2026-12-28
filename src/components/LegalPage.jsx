@@ -15,7 +15,7 @@ export function Contact() {
   return <a className="text-cyan-400 underline" href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>
 }
 
-export default function LegalPage({ title, children }) {
+export default function LegalPage({ title, effective = SITE.effectiveDate, children }) {
   return (
     <div className="min-h-screen bg-navy-900 px-4 py-12">
       <article className="max-w-2xl mx-auto space-y-8">
@@ -24,7 +24,7 @@ export default function LegalPage({ title, children }) {
             <Shield className="w-4 h-4 text-cyan-400" /> FaceRights
           </Link>
           <h1 className="text-3xl font-bold text-white">{title}</h1>
-          <p className="text-xs font-mono text-gray-500">Effective {SITE.effectiveDate}</p>
+          <p className="text-xs font-mono text-gray-500">Effective {effective}</p>
         </header>
         {children}
       </article>

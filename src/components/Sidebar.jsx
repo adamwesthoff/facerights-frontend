@@ -1,16 +1,18 @@
 import { NavLink, Link, useNavigate } from 'react-router-dom'
-import { Shield, LayoutDashboard, Search, FileText, LogOut, Scale, Database } from 'lucide-react'
+import { Shield, LayoutDashboard, Search, FileText, LogOut, Scale, Database, Image } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 
 const NAV = [
   { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { to: '/discover', icon: Search, label: 'Companies' },
+  { to: '/found', icon: Image, label: 'Found Photos' },
   { to: '/requests', icon: FileText, label: 'My Requests' },
   { to: '/rights', icon: Scale, label: 'State Rights' },
   { to: '/my-data', icon: Database, label: 'My Data' },
 ]
 
-export default function Sidebar() {
+// onNavigate lets the phone menu close itself after a tap.
+export default function Sidebar({ onNavigate }) {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
 
@@ -37,6 +39,7 @@ export default function Sidebar() {
           <NavLink
             key={to}
             to={to}
+            onClick={onNavigate}
             className={({ isActive }) =>
               `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                 isActive
@@ -71,8 +74,8 @@ export default function Sidebar() {
           Sign out
         </button>
         <p className="px-3 text-xs text-gray-500 flex gap-3">
-          <Link to="/terms" className="hover:text-white underline">Terms</Link>
-          <Link to="/privacy" className="hover:text-white underline">Privacy</Link>
+          <Link to="/terms" onClick={onNavigate} className="hover:text-white underline">Terms</Link>
+          <Link to="/privacy" onClick={onNavigate} className="hover:text-white underline">Privacy</Link>
         </p>
       </div>
     </aside>

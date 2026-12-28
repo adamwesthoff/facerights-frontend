@@ -37,7 +37,7 @@ export default function MyRequests() {
                 <p className="text-gray-500 text-xs font-mono mt-1">Ref: {req.reference_number} · {req.statute}</p>
                 <p className="text-gray-600 text-xs font-mono mt-0.5">{req.sent_at ? `Sent ${formatDate(req.sent_at)}` : 'Not sent yet'}</p>
               </div>
-              <StatusBadge status={req.status} />
+              <StatusBadge status={req.status} kind={req.kind} />
               <ChevronRight className="w-4 h-4 text-gray-600" />
             </button>
           ))}

@@ -178,7 +178,7 @@ export default function Dashboard() {
                       {req.sent_at ? new Date(req.sent_at).toLocaleDateString() : 'Not sent yet'}
                     </p>
                   </div>
-                  <StatusBadge status={req.status} />
+                  <StatusBadge status={req.status} kind={req.kind} />
                 </button>
               ))}
               {requests.length > 5 && (

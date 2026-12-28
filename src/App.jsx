@@ -13,6 +13,7 @@ import Privacy from './pages/Privacy'
 import Terms from './pages/Terms'
 import MyData from './pages/MyData'
 import VerifyEmail from './pages/VerifyEmail'
+import FoundPhotos from './pages/FoundPhotos'
 
 function PrivateRoute({ children }) {
   const { user, loading } = useAuth()
@@ -52,6 +53,10 @@ export default function App() {
           <Route
             path="/discover"
             element={<PrivateRoute><Layout><Discover /></Layout></PrivateRoute>}
+          />
+          <Route
+            path="/found"
+            element={<PrivateRoute><Layout><FoundPhotos /></Layout></PrivateRoute>}
           />
           <Route
             path="/requests"

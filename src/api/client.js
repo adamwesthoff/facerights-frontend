@@ -41,6 +41,7 @@ export const legal = {
   logReply: (id, data) => api.post(`/legal/requests/${id}/response`, data),
   removeReply: (id) => api.delete(`/legal/requests/${id}/response`),
   track: (data) => api.post('/legal/tracked', data),
+  removals: (links, confirmMe) => api.post('/legal/removals', { links, confirm_me: confirmMe }),
   remove: (id) => api.delete(`/legal/requests/${id}`),
   markSent: (id) => api.post(`/legal/requests/${id}/sent`),
   getRequests: () => api.get('/legal/requests'),

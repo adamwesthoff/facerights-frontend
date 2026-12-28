@@ -2,11 +2,12 @@ import LegalPage, { Section, Contact } from '../components/LegalPage'
 
 export default function Privacy() {
   return (
-    <LegalPage title="Privacy policy">
+    <LegalPage title="Privacy policy" effective="December 27, 2026">
       <Section title="What we collect">
         <ul className="list-disc pl-5 space-y-1">
           <li>Account details: your name, email, password (stored only in scrambled form) and state.</li>
           <li>Your requests: the company, the letter text, the date you told us you sent it, and any reply you log.</li>
+          <li>Web addresses you paste about pages showing your photo. We save them with your request and do not open them or collect the photos.</li>
           <li>Your device location, when you sign up or confirm your state. Our server works out which state you are in and discards the coordinates. We keep only the state and the date.</li>
           <li>A record that you accepted the terms and confirmed you are 18 or older.</li>
           <li>Standard server logs kept by our hosting providers, which can include your IP address and browser details.</li>

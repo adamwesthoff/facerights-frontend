@@ -6,8 +6,10 @@ const STATUS = {
   overdue: { label: 'Response period passed', cls: 'text-amber-400 border-amber-400/40 bg-amber-400/5' },
 }
 
-export default function StatusBadge({ status }) {
-  const s = STATUS[status] || { label: status, cls: 'text-gray-400 border-gray-600' }
+export default function StatusBadge({ status, kind }) {
+  let s = STATUS[status] || { label: status, cls: 'text-gray-400 border-gray-600' }
+  // A removal reminder is not a legal deadline.
+  if (kind === 'removal' && status === 'overdue') s = { ...s, label: 'Time to follow up' }
   return <span className={`text-xs font-mono font-bold border px-2 py-0.5 rounded flex-shrink-0 ${s.cls}`}>{s.label}</span>
 }
 

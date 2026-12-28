@@ -36,12 +36,14 @@ export default function RequestDetail() {
 
   const company = COMPANIES.find((c) => c.name === req.company_name)
   const isDraft = req.status === 'draft'
-  const isPrivacy = req.kind !== 'colorado' && req.kind !== 'california'
+  const isRemoval = req.kind === 'removal'
+  const isPrivacy = !isRemoval && req.kind !== 'colorado' && req.kind !== 'california'
+  const links = req.source_links ? JSON.parse(req.source_links) : []
   const awaiting = req.status === 'sent' || req.status === 'overdue'
   const followUps = req.follow_ups ? JSON.parse(req.follow_ups) : []
   const today = new Date().toLocaleDateString('en-CA')
   const asksDeletion = req.email_body.includes('delete my')
-  const subject = `Privacy request (${req.reference_number})`
+  const subject = isRemoval ? req.subject : `Privacy request (${req.reference_number})`
 
   const run = async (action) => {
     setBusy(true)
@@ -84,14 +86,14 @@ export default function RequestDetail() {
           <h1 className="text-2xl font-bold text-white">{req.company_name}</h1>
           <p className="text-gray-500 font-mono text-sm mt-1">Ref: {req.reference_number}</p>
         </div>
-        <StatusBadge status={req.status} />
+        <StatusBadge status={req.status} kind={req.kind} />
       </div>
 
       <div className="grid md:grid-cols-3 gap-6">
         <div className="md:col-span-2 card p-6 space-y-4">
           <p className="border border-amber-500/30 bg-amber-500/5 rounded-lg p-3 text-xs text-amber-200 leading-relaxed">
             {isDraft ? 'This has not been sent. Read it, make sure it is true, and send it from your own email. ' : ''}
-            This is not legal advice. The law mentioned may not cover this company, and laws change.
+            This is not legal advice. {isRemoval ? 'The website may refuse, and any law mentioned may not cover it.' : 'The law mentioned may not cover this company, and laws change.'}
           </p>
           {req.subject && <p className="text-sm text-white font-semibold">{req.subject}</p>}
           <pre className="text-xs font-mono text-gray-300 leading-relaxed whitespace-pre-wrap break-words">{req.email_body}</pre>
@@ -100,14 +102,19 @@ export default function RequestDetail() {
         <div className="space-y-4">
           {isDraft && (
             <div className="card p-5 space-y-3">
-              <label className="flex items-start gap-3 text-sm text-gray-300 cursor-pointer">
-                <input type="checkbox" className="mt-1 accent-cyan-400" checked={asksDeletion} disabled={busy} onChange={(e) => run(() => legalApi.prepare(req.company_name, e.target.checked, req.id))} />
-                <span>Also ask them to delete my data</span>
-              </label>
+              {isPrivacy && (
+                <label className="flex items-start gap-3 text-sm text-gray-300 cursor-pointer">
+                  <input type="checkbox" className="mt-1 accent-cyan-400" checked={asksDeletion} disabled={busy} onChange={(e) => run(() => legalApi.prepare(req.company_name, e.target.checked, req.id))} />
+                  <span>Also ask them to delete my data</span>
+                </label>
+              )}
+              {isRemoval && (
+                <p className="text-xs text-gray-400">Find the email or form on their Contact or Privacy page, then copy this in or add their address to the email.</p>
+              )}
               <button onClick={copy} className="btn-cyan w-full justify-center text-sm">
                 {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copied ? 'Copied' : 'Copy'}
               </button>
-              {req.dpo_email && (
+              {(req.dpo_email || isRemoval) && (
                 <a href={`mailto:${encodeURIComponent(req.dpo_email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(req.email_body)}`} className="btn-cyan w-full justify-center text-sm">
                   <Mail className="w-4 h-4" /> Open in email
                 </a>
@@ -124,6 +131,9 @@ export default function RequestDetail() {
                 <button onClick={() => setConfirming('sent')} disabled={busy} className="w-full border border-navy-500 text-gray-300 text-sm px-4 py-2 rounded hover:border-gray-500 disabled:opacity-40">
                   I sent it
                 </button>
+              )}
+              {isRemoval && (
+                <button onClick={removeTracked} disabled={busy} className="text-gray-400 underline text-xs">Delete this draft</button>
               )}
             </div>
           )}
@@ -151,7 +161,7 @@ export default function RequestDetail() {
               ) : (
                 <button onClick={() => setReply({ date: today, notes: '' })} className="btn-cyan w-full justify-center text-sm">Log their reply</button>
               )}
-              {isPrivacy && awaiting && (
+              {(isPrivacy || isRemoval) && awaiting && (
                 <button onClick={() => run(() => legalApi.undoSent(req.id))} disabled={busy} className="text-gray-400 underline text-xs">I did not send it (undo)</button>
               )}
               {!isPrivacy && (confirming === 'remove' ? (
@@ -167,12 +177,23 @@ export default function RequestDetail() {
 
           <div className="card p-5 space-y-2 text-xs font-mono">
             {req.dpo_email && <p className="text-gray-400 break-all">Email: <span className="text-cyan-400">{req.dpo_email}</span></p>}
+            {isRemoval && (
+              <>
+                <a href={`https://${req.company_name}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-cyan-400 underline">
+                  Open the website <ExternalLink className="w-3 h-3" />
+                </a>
+                <p className="text-gray-300 pt-1">Pages you pasted:</p>
+                {links.map((link) => (
+                  <a key={link} href={link} target="_blank" rel="noopener noreferrer" className="block text-cyan-400 underline break-all">{link}</a>
+                ))}
+              </>
+            )}
             {company && (
               <a href={company.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-cyan-400 underline">
                 Their privacy page or form <ExternalLink className="w-3 h-3" />
               </a>
             )}
-            <p className="text-gray-500">Check the address there before sending.</p>
+            {!isRemoval && <p className="text-gray-500">Check the address there before sending.</p>}
             {req.sent_at && <p className="text-gray-300">Sent: {formatDate(req.sent_at)}</p>}
             {followUps.map((f) => <p key={f.label} className="text-gray-300">{f.label}: {formatDate(f.date)}</p>)}
             {isPrivacy && req.sent_at && req.deadline_at && (
